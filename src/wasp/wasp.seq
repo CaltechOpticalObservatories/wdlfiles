@@ -41,9 +41,9 @@ param param_GStartColumn=0
 param param_GWidthSubWindow=1040
 param param_GEndColumns=0
 
-param param_NBin=2
-param param_BinnedScienceLines=1600
-param param_BinnedPixels=1561
+param param_NBin=_NBIN
+param param_BinnedScienceLines=_BINNED_LINES_PER_TAP
+param param_BinnedPixels=_BINNED_PIXELS_PER_TAP
 
 /*param trigger_GroundBLC=0 */
 /*param trigger_OpenBLC=0 */
@@ -212,11 +212,15 @@ TPixelShift(param_SciencePreSerialFlush);
 }
 
 SEQUENCE DoScienceBinnedReadout{
+  wCloseShutter();
    SetParallelTransfer();
+  wOpenShutter();
   wFrame();
-   ScienceSerialFlush(3122);  /* initial sweepout */
+   DumpScienceLine(param_ScienceParallelFlush);
+   TPixelShift(3122);  /* initial sweepout */
     SerialReceiving();
    BinnedScienceRead(param_BinnedScienceLines);
+    DumpScienceLine(param_ScienceParallelFlush);
  SerialReceiving();   /* Put serial clocks in ready for charge state after readout */
  wCloseShutter();
  GOTO DoExpose();
@@ -224,8 +228,12 @@ SEQUENCE DoScienceBinnedReadout{
 SEQUENCE BinnedScienceRead{
  SynchedLineTransfer(param_NBin); 
   wLine();
-  BinnedPixels(param_BinnedPixels)
-  Wait1us() /*Add 1pixelTime settling time*/
+  InitialSClock2Low();
+  Wait1us(20);
+  TPixelShift(param_SciencePreSerialFlush);
+  BinnedPixels(param_BinnedPixels);
+  Wait1us(); /*Add 1pixelTime settling time*/
+  TPixelShift(param_SciencePreSerialFlush);
   SerialReceiving();  /* This puts phase 1 and 2 high and reset gate high */
   wReset();
   Wait1us();
