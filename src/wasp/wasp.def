@@ -43,6 +43,10 @@
 #defeval _LINES_PER_TAP           #eval _IMAGEROWS + _PARALLELOVERSCAN - _SKIP_LINES
 #defeval _PIXELS_PER_TAP          #eval _IMAGECOLS + _SERIALPRESCAN + _SERIALOVERSCAN /*3272*/ /*3072*/
 
+#define _NBIN                    2       /* on-chip binning factor of the binned science readout */
+#defeval _BINNED_LINES_PER_TAP    #eval (_LINES_PER_TAP + _NBIN - 1) / _NBIN
+#defeval _BINNED_PIXELS_PER_TAP   #eval (_PIXELS_PER_TAP + _NBIN - 1) / _NBIN
+
 #define _FIRST_RESET_SAMPLE      #eval RGsettleT              /*#eval _LAST_RESET_SAMPLE - CDSWINDOW */
 #define _LAST_RESET_SAMPLE       #eval PixelT/2 - 1           /*50*/ /* Shifted to 2 less sample from previous */
 #define _FIRST_VIDEO_SAMPLE      #eval PixelT/2 - 1 + SWsettleT   /*#eval _LAST_VIDEO_SAMPLE - CDSWINDOW*/
